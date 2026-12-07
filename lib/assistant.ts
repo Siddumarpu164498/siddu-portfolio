@@ -67,7 +67,7 @@ const INTENTS: Intent[] = [
     answer: () => `You can reach Siddardha by email at ${LINKS.email}, or connect on LinkedIn (${LINKS.linkedin}). The contact form at the bottom of this page opens a pre-filled email too.`,
   },
   {
-    keys: ['brightcone', 'current', 'job', 'work now', 'role', 'position', 'doing now'],
+    keys: ['brightcone', 'current', 'job', 'role', 'position', 'now'],
     answer: () => {
       const [now, intern] = EXPERIENCE[0].roles;
       return `Siddardha is an ${now.title} at Brightcone.ai (${now.date}), building machine learning systems, data pipelines and AI/LLM-powered solutions. He joined after an ${intern.title.toLowerCase()} there (${intern.date}).`;
@@ -86,7 +86,7 @@ const INTENTS: Intent[] = [
     answer: () => `Here is his experience:\n${list(EXPERIENCE.flatMap(j => j.roles.map(r => `${r.title} — ${j.company} (${r.date})`)))}`,
   },
   {
-    keys: ['skill', 'stack', 'tech', 'language', 'know', 'tools', 'python', 'react'],
+    keys: ['skill', 'stack', 'tech', 'languages', 'tools', 'python', 'react'],
     answer: () => `His core stack is ${PROFILE.stack.join(', ')}. Highlights:\n${list(SKILLS.slice(0, 8).map(s => `${s.name} — ${s.note}`))}`,
   },
   {
@@ -112,7 +112,11 @@ const INTENTS: Intent[] = [
     answer: () => `Awards:\n${list(ACHIEVEMENTS)}\n\nLeadership:\n${list(LEADERSHIP)}`,
   },
   {
-    keys: ['location', 'where', 'based', 'live', 'from'],
+    keys: ['speak', 'spoken', 'fluent', 'telugu', 'hindi', 'english'],
+    answer: () => `Siddardha speaks ${PROFILE.languages.join(', ')}.`,
+  },
+  {
+    keys: ['location', 'where', 'based', 'live', 'city'],
     answer: () => `He is based in ${PROFILE.location}.`,
   },
   {
@@ -120,23 +124,27 @@ const INTENTS: Intent[] = [
     answer: () => PROFILE.summary,
   },
   {
-    keys: ['hi', 'hello', 'hey', 'namaste'],
+    keys: ['hi', 'hello', 'hey', 'namaste', 'hola'],
     answer: () => `Hi! I'm Siddardha's portfolio assistant. Ask me about his work at Brightcone.ai, projects, skills, research or certifications.`,
   },
 ];
 
-const PRIVATE = ['phone', 'number', 'mobile', 'address', 'birth', 'dob', 'age', 'father', 'mother', 'family', 'salary', 'aadhar', 'aadhaar'];
+const PRIVATE = ['phone', 'mobile', 'whatsapp', 'address', 'birth', 'dob', 'age', 'father', 'mother', 'family', 'salary', 'aadhar', 'aadhaar', 'ctc'];
+
+const words = (q: string): string[] => q.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+// A keyword matches a whole word, or the start of one ("certif" -> "certifications"); never the middle ("hi" in "this").
+const hit = (ws: string[], k: string) => ws.some(w => w === k || (k.length >= 4 && w.startsWith(k)));
 
 /** Keyword-matching answers used when the Claude API is unavailable. */
 export function localAnswer(question: string): string {
-  const q = question.toLowerCase();
-  if (PRIVATE.some(k => q.includes(k))) {
+  const ws = words(question);
+  if (PRIVATE.some(k => ws.includes(k)) || (ws.includes('contact') && ws.includes('number'))) {
     return `I don't share personal details like that. For anything else, please email Siddardha at ${LINKS.email}.`;
   }
   let best: Intent | undefined;
   let bestScore = 0;
   for (const intent of INTENTS) {
-    const score = intent.keys.reduce((n, k) => n + (q.includes(k) ? k.length : 0), 0);
+    const score = intent.keys.reduce((n, k) => n + (hit(ws, k) ? k.length : 0), 0);
     if (score > bestScore) { best = intent; bestScore = score; }
   }
   return best
