@@ -133,7 +133,7 @@ const PRIVATE = ['phone', 'mobile', 'whatsapp', 'address', 'birth', 'dob', 'age'
 
 const words = (q: string): string[] => q.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
 // A keyword matches a whole word, or the start of one ("certif" -> "certifications"); never the middle ("hi" in "this").
-const hit = (ws: string[], k: string) => ws.some(w => w === k || (k.length >= 4 && w.startsWith(k)));
+const hit = (ws: string[], k: string) => ws.some(w => w === k || (k === 'hi' && /^hi+$/.test(w)) || (k === 'hey' && /^he+y+$/.test(w)) || (k === 'hello' && /^hel+o+$/.test(w)) || (k.length >= 4 && w.startsWith(k)));
 
 /** Keyword-matching answers used when the Claude API is unavailable. */
 export function localAnswer(question: string): string {

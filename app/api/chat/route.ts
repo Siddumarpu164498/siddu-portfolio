@@ -35,10 +35,33 @@ function rateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT;
 }
 
-const client = process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 20_000, maxRetries: 1 }) : null;
+// Provider is picked from the keys present. Gemini keys start with "AIza"; Claude keys with "sk-ant".
+// A Gemini key pasted into ANTHROPIC_API_KEY still works.
+const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+const geminiKey = process.env.GEMINI_API_KEY?.trim() || (anthropicKey?.startsWith('AIza') ? anthropicKey : undefined);
+const claudeKey = anthropicKey && !anthropicKey.startsWith('AIza') ? anthropicKey : undefined;
+const client = claudeKey ? new Anthropic({ apiKey: claudeKey, timeout: 20_000, maxRetries: 1 }) : null;
+
+async function askGemini(key: string, messages: { role: 'user' | 'assistant'; content: string }[]): Promise<string> {
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      generationConfig: { maxOutputTokens: 700, temperature: 0.4, thinkingConfig: { thinkingBudget: 0 } },
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = await res.json();
+  const parts: { text?: string }[] = data?.candidates?.[0]?.content?.parts ?? [];
+  return parts.map(p => p.text ?? '').join('').trim();
+}
 
 export async function POST(req: Request) {
-  if (!client) {
+  if (!client && !geminiKey) {
     return Response.json({ error: 'not_configured' }, { status: 503 });
   }
 
@@ -74,6 +97,11 @@ export async function POST(req: Request) {
   }
 
   try {
+    if (!client && geminiKey) {
+      const reply = await askGemini(geminiKey, messages as { role: 'user' | 'assistant'; content: string }[]);
+      return Response.json({ reply: reply || "I don't have an answer for that. Try asking about Siddardha's experience or projects." });
+    }
+    if (!client) throw new Error('no provider');
     const response = await client.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
       max_tokens: 700,
@@ -101,6 +129,6 @@ export async function POST(req: Request) {
       return Response.json({ error: 'upstream' }, { status: 502 });
     }
     console.error('Chat route error:', error);
-    return Response.json({ error: 'server' }, { status: 500 });
+    return Response.json({ error: 'upstream' }, { status: 502 });
   }
 }

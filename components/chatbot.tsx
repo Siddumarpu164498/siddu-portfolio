@@ -50,6 +50,8 @@ export function Chatbot() {
           reply = (await res.json()).reply ?? null;
         } else if (res.status === 429) {
           reply = "I'm getting a lot of questions right now — please try again in a minute, or email Siddardha directly.";
+        } else if (res.status === 502) {
+          setOffline(true); // AI provider rejected the request (bad key, quota…): use built-in answers.
         } else if (res.status === 503) {
           setOffline(true); // No API key configured: answer from the built-in knowledge base from now on.
         }
