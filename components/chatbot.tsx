@@ -48,6 +48,8 @@ export function Chatbot() {
         });
         if (res.ok) {
           reply = (await res.json()).reply ?? null;
+        } else if (res.status === 429) {
+          reply = "I'm getting a lot of questions right now — please try again in a minute, or email Siddardha directly.";
         } else if (res.status === 503) {
           setOffline(true); // No API key configured: answer from the built-in knowledge base from now on.
         }
@@ -78,9 +80,12 @@ export function Chatbot() {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-fg">Ask Siddardha&apos;s AI</p>
               <p className="flex items-center gap-1.5 text-xs text-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · answers about his work
+                <span className={`h-1.5 w-1.5 rounded-full ${offline ? 'bg-amber-500' : 'bg-emerald-500'}`} /> {offline ? 'Quick answers · about his work' : 'Online · answers about his work'}
               </p>
             </div>
+            {messages.length > 1 && (
+              <button onClick={() => setMessages([GREETING])} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-fg" aria-label="Clear conversation">Clear</button>
+            )}
             <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close chat">
               <X size={18} />
             </button>

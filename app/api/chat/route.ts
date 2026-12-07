@@ -35,7 +35,7 @@ function rateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT;
 }
 
-const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
+const client = process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 20_000, maxRetries: 1 }) : null;
 
 export async function POST(req: Request) {
   if (!client) {
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'bad_request' }, { status: 400 });
   }
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = raw
+  const messages: Anthropic.MessageParam[] = raw
     .slice(-MAX_TURNS)
     .filter(
       (m): m is { role: 'user' | 'assistant'; content: string } =>
@@ -74,12 +74,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const response = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
-      max_tokens: 4000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'low' },
+    const response = await client.messages.create({
+      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
+      max_tokens: 700,
       system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
       messages,
     });
@@ -89,7 +86,7 @@ export async function POST(req: Request) {
     }
 
     const reply = response.content
-      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
+      .filter((b): b is Anthropic.TextBlock => b.type === 'text')
       .map(b => b.text)
       .join('')
       .trim();
