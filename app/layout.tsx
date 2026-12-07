@@ -8,7 +8,7 @@ const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', 
 const jb = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jb', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://siddardha.vercel.app'),
+  metadataBase: new URL('https://siddardha-marpu.vercel.app'),
   title: 'Marpu Siddardha | Associate ML Engineer & Software Engineer',
   description: 'Associate ML Engineer at Brightcone.ai. B.Tech IT student building machine learning systems, AI/LLM infrastructure and full-stack applications.',
   keywords: ['Marpu Siddardha', 'ML engineer', 'portfolio', 'AI', 'LLM', 'full-stack', 'software engineer', 'React', 'Python'],
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://siddardha.vercel.app',
+    url: 'https://siddardha-marpu.vercel.app',
     title: 'Marpu Siddardha | Associate ML Engineer',
     description: 'Machine learning, AI/LLM infrastructure and full-stack development.',
     siteName: 'Marpu Siddardha Portfolio',
