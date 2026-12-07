@@ -15,6 +15,7 @@ import {
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { ContentGuard } from '@/components/content-guard';
 import { Chatbot } from '@/components/chatbot';
+import { ScrollProgress, PointerGlow, Reveal, Typewriter, Marquee } from '@/components/fx';
 import { GithubRepos } from '@/components/github-repos';
 import { ContactForm } from '@/components/contact-form';
 
@@ -32,7 +33,7 @@ const FOCUS_ICONS = [Cpu, Brain, ShieldCheck, Layers];
 const PROJECT_FILTERS: ('All' | ProjectCategory)[] = ['All', 'AI & ML', 'Full Stack', 'Platforms'];
 const PROJECT_ICON: Record<ProjectCategory, typeof Brain> = { 'AI & ML': Brain, 'Full Stack': Code2, Platforms: Layers };
 const PAGE_SIZE = 9;
-const card = 'rounded-2xl border border-line bg-surface';
+const card = 'spot rounded-2xl border border-line bg-surface';
 
 function GithubIcon({ size = 18 }: { size?: number }) {
   return (
@@ -53,17 +54,20 @@ function LinkedinIcon({ size = 18 }: { size?: number }) {
 function Section({ id, icon: Icon, label, title, intro, children }: {
   id?: string; icon: typeof User; label: string; title: string; intro?: string; children: React.ReactNode;
 }) {
+  const num = String(NAV.findIndex(n => n.href === `#${id}`) + 1).padStart(2, '0');
   return (
     <section id={id} className="scroll-mt-20 border-t border-line py-20 md:py-24">
       <div className="mx-auto max-w-6xl px-5">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
-            <Icon size={13} /> {label}
-          </span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg md:text-4xl">{title}</h2>
-          {intro && <p className="mt-3 text-muted">{intro}</p>}
-        </div>
-        <div className="mt-12">{children}</div>
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              <span className="opacity-60">{num} /</span> <Icon size={13} /> {label}
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg md:text-5xl">{title}</h2>
+            {intro && <p className="mt-3 text-muted">{intro}</p>}
+          </div>
+        </Reveal>
+        <Reveal delay={120}><div className="mt-12">{children}</div></Reveal>
       </div>
     </section>
   );
@@ -162,6 +166,8 @@ export default function Portfolio() {
   return (
     <div className="min-h-screen bg-bg text-body">
       <ContentGuard />
+      <ScrollProgress />
+      <PointerGlow />
 
       {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-lg">
@@ -201,23 +207,22 @@ export default function Portfolio() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: 'radial-gradient(60% 50% at 20% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(40% 40% at 90% 30%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%)' }}
-            aria-hidden="true"
-          />
+          <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr]">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {PROFILE.role}
               </p>
               <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-fg sm:text-5xl md:text-6xl">
-                Hi, I&apos;m{' '}
-                <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">{PROFILE.name}</span>
+                <span className="font-mono text-base font-medium text-muted sm:text-lg">&gt; hello, world — I&apos;m</span>
+                <br />
+                <span className="grad-text">{PROFILE.name}</span>
               </h1>
-              <p className="mt-5 flex items-start gap-2 text-lg font-medium text-fg md:text-xl">
-                <Code2 size={20} className="mt-1 shrink-0 text-accent" /> {PROFILE.headline}
+              <p className="mt-5 flex min-h-8 items-center gap-2 font-mono text-lg font-medium text-fg md:text-xl">
+                <span className="text-accent">$</span>
+                <Typewriter words={['Associate ML Engineer', 'LLM & RAG systems builder', 'Full-stack developer', 'Cybersecurity enthusiast', 'IEEE-published researcher']} />
               </p>
+              <p className="mt-3 text-sm text-muted">{PROFILE.headline}</p>
               <p className="mt-3 flex items-center gap-2 text-sm text-muted">
                 <MapPin size={15} className="text-accent" /> {PROFILE.location}
               </p>
@@ -254,7 +259,11 @@ export default function Portfolio() {
             </div>
 
             {/* Profile card */}
-            <div className={`${card} mx-auto w-full max-w-md p-6 shadow-xl shadow-black/10`}>
+            <div className={`${card} glow-border float mx-auto w-full max-w-md p-6 shadow-2xl shadow-black/20 backdrop-blur`}>
+              <div className="mb-5 flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400" /><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /><span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                <span className="ml-3 font-mono text-[11px] text-muted">~/siddardha/profile.json</span>
+              </div>
               <div className="flex items-center gap-4">
                 <div className="relative shrink-0">
                   <div className="rounded-2xl bg-gradient-to-br from-accent to-accent-2 p-[3px]">
@@ -299,6 +308,8 @@ export default function Portfolio() {
             </div>
           </div>
         </section>
+
+        <Marquee items={['Machine Learning', 'LLM Infrastructure', 'RAG & FAISS', 'FastAPI', 'Next.js', 'Cybersecurity', 'AWS', 'IEEE Research', 'PostgreSQL', 'Python']} />
 
         {/* About */}
         <Section id="about" icon={User} label="About & focus" title="Building software with purpose" intro="A glimpse into my background and what I care about as an engineer.">
@@ -355,7 +366,7 @@ export default function Portfolio() {
           {skills.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {skills.map(s => (
-                <div key={s.name} className={`${card} p-5 transition-colors hover:border-accent/40`}>
+                <div key={s.name} className={`${card} p-5`}>
                   <p className="flex items-start gap-2 font-semibold text-fg">
                     <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" /> {s.name}
                   </p>
@@ -460,7 +471,7 @@ export default function Portfolio() {
               {projects.map(p => {
                 const Icon = PROJECT_ICON[p.category];
                 return (
-                  <div key={p.name} className={`group flex flex-col overflow-hidden ${card} transition-colors hover:border-accent/40`}>
+                  <div key={p.name} className={`group flex flex-col overflow-hidden ${card}`}>
                     <div
                       className="relative flex h-28 items-center justify-center"
                       style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, var(--surface-2)), color-mix(in srgb, var(--accent-2) 14%, var(--surface-2)))' }}
@@ -500,7 +511,7 @@ export default function Portfolio() {
               <button
                 key={cert.image}
                 onClick={() => setOpen(idx)}
-                className={`group flex flex-col overflow-hidden text-left ${card} transition-colors hover:border-accent/50`}
+                className={`group flex flex-col overflow-hidden text-left ${card}`}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-paper">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

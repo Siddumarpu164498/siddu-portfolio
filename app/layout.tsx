@@ -1,20 +1,24 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Space_Grotesk, JetBrains_Mono, Inter } from 'next/font/google'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
+const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'swap' })
+const jb = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jb', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://siddu-portfolio-sable.vercel.app'),
+  metadataBase: new URL('https://siddardha.vercel.app'),
   title: 'Marpu Siddardha | Associate ML Engineer & Software Engineer',
   description: 'Associate ML Engineer at Brightcone.ai. B.Tech IT student building machine learning systems, AI/LLM infrastructure and full-stack applications.',
   keywords: ['Marpu Siddardha', 'ML engineer', 'portfolio', 'AI', 'LLM', 'full-stack', 'software engineer', 'React', 'Python'],
   authors: [{ name: 'Marpu Siddardha' }],
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://siddu-portfolio-sable.vercel.app',
+    url: 'https://siddardha.vercel.app',
     title: 'Marpu Siddardha | Associate ML Engineer',
     description: 'Machine learning, AI/LLM infrastructure and full-stack development.',
     siteName: 'Marpu Siddardha Portfolio',
@@ -43,7 +47,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${grotesk.variable} ${jb.variable}`}>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
