@@ -88,7 +88,7 @@ export const EDUCATION = [
 export type ProjectCategory = 'AI & ML' | 'Full Stack' | 'Platforms';
 export const PROJECTS: { name: string; tagline: string; category: ProjectCategory; text: string; tech: string[]; href?: string }[] = [
   {
-    name: 'Holocron', tagline: 'Enterprise LLM infrastructure · Yanthraa', category: 'AI & ML',
+    name: 'Holocron', href: `${LINKS.github}/Holocron`, tagline: 'Enterprise LLM infrastructure · Yanthraa', category: 'AI & ML',
     text: 'Secure, customizable LLM platform for enterprises: ingestion pipelines, HIPAA/GDPR-aware data masking, MiniLM embeddings, FAISS semantic search, cross-encoder re-ranking and GPT-4 responses.',
     tech: ['Python', 'React', 'TypeScript', 'Tailwind', 'FAISS', 'GPT-4'],
   },
@@ -107,6 +107,11 @@ export const PROJECTS: { name: string; tagline: string; category: ProjectCategor
     name: 'Budget-bee', tagline: 'Full-stack expense tracker', category: 'Full Stack',
     text: 'Expense tracker with OTP authentication and admin approval workflows.',
     tech: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL'],
+  },
+  {
+    name: 'Amber Spirits ERP', tagline: 'Multi-branch ERP · web + API', category: 'Full Stack', href: `${LINKS.github}/amber-spirits-erp`,
+    text: 'Multi-branch ERP for a spirits manufacturer and distributor: a role-based admin portal (Super Admin, Admin, Stock, Finance, Sales) and a public customer website, with sales, stock, purchases, finance, vehicle tracking, Excel import and audit logs.',
+    tech: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Docker'],
   },
   {
     name: 'siddu-portfolio', tagline: 'This website', category: 'Full Stack', href: `${LINKS.github}/siddu-portfolio`,

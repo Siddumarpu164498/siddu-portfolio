@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, Code2, GitFork, Star } from 'lucide-react';
+import { ArrowUpRight, Code2, GitFork, Search, Star } from 'lucide-react';
 import { LINKS } from '@/lib/profile';
 
 type Repo = {
@@ -25,6 +25,9 @@ export function GithubRepos() {
   const [repos, setRepos] = useState<Repo[] | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [failed, setFailed] = useState(false);
+  const [lang, setLang] = useState('All');
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState(false);
 
   useEffect(() => {
     const api = `https://api.github.com/users/${LINKS.githubUser}`;
@@ -33,12 +36,25 @@ export function GithubRepos() {
         if (!u.ok || !r.ok) throw new Error('GitHub API error');
         setUser(await u.json());
         const list: Repo[] = await r.json();
-        setRepos(list.filter(x => !HIDDEN.has(x.name.toLowerCase())).slice(0, 6));
+        setRepos(list.filter(x => !HIDDEN.has(x.name.toLowerCase())));
       })
       .catch(() => setFailed(true));
   }, []);
 
-  const card = 'rounded-2xl border border-line bg-surface';
+  const card = 'spot rounded-2xl border border-line bg-surface';
+
+  const langs = useMemo(() => {
+    const n: Record<string, number> = {};
+    repos?.forEach(r => { if (r.language) n[r.language] = (n[r.language] ?? 0) + 1; });
+    return Object.entries(n).sort((a, b) => b[1] - a[1]);
+  }, [repos]);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (repos ?? []).filter(r =>
+      (lang === 'All' || r.language === lang) && `${r.name} ${r.description ?? ''}`.toLowerCase().includes(q));
+  }, [repos, lang, query]);
+  const visible = all || query || lang !== 'All' ? shown : shown.slice(0, 9);
 
   return (
     <div>
@@ -60,6 +76,24 @@ export function GithubRepos() {
         </a>
       </div>
 
+      {repos && repos.length > 0 && (
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <div className="flex w-max gap-2">
+              {[['All', repos.length] as [string, number], ...langs].map(([l, n]) => (
+                <button key={l} onClick={() => setLang(l)} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${lang === l ? 'bg-accent font-semibold text-on-accent' : 'border border-line bg-surface text-muted hover:text-fg'}`}>
+                  {l} <span className="ml-1 opacity-60">{n}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="relative block sm:w-60">
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search repositories" className="w-full rounded-xl border border-line bg-surface py-2 pl-10 pr-3 text-sm text-fg placeholder:text-muted focus:border-accent/60 focus:outline-none" />
+          </label>
+        </div>
+      )}
+
       {failed ? (
         <p className="text-center text-sm text-muted">
           Couldn&apos;t load repositories right now —{' '}
@@ -67,9 +101,9 @@ export function GithubRepos() {
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(repos ?? Array.from({ length: 6 }, () => null)).map((r, i) =>
+          {(repos ? visible : Array.from({ length: 6 }, () => null)).map((r, i) =>
             r ? (
-              <a key={r.name} href={r.html_url} target="_blank" rel="noopener noreferrer" className={`group flex flex-col ${card} p-5 transition-colors hover:border-accent/40`}>
+              <a key={r.name} href={r.html_url} target="_blank" rel="noopener noreferrer" className={`group flex flex-col ${card} p-5`}>
                 <div className="flex items-start justify-between gap-3">
                   <p className="flex min-w-0 items-center gap-2 font-semibold text-fg">
                     <Code2 size={16} className="shrink-0 text-accent" />
@@ -91,6 +125,14 @@ export function GithubRepos() {
               <div key={i} className={`h-36 animate-pulse ${card}`} />
             ),
           )}
+        </div>
+      )}
+      {repos && !failed && shown.length === 0 && <p className="text-center text-sm text-muted">No repositories match.</p>}
+      {repos && !failed && !all && !query && lang === 'All' && shown.length > 9 && (
+        <div className="mt-8 text-center">
+          <button onClick={() => setAll(true)} className="rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-fg hover:border-accent/50">
+            Show all {shown.length} repositories
+          </button>
         </div>
       )}
     </div>
