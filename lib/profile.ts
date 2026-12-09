@@ -4,7 +4,7 @@
 export const LINKS = {
   github: 'https://github.com/Siddumarpu164498',
   githubUser: 'Siddumarpu164498',
-  linkedin: 'https://linkedin.com/in/siddardha-marpu',
+  linkedin: 'https://www.linkedin.com/in/marpu-siddardha/',
   email: 'siddumarpu123@gmail.com',
 };
 
